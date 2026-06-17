@@ -6,7 +6,7 @@
 //
 //  In no event will the authors be held liable for any damages arising from the use of this software.
 //
-//  Permission is granted to anyone to use this software for any purpose,including commercial applications, and to alter it and redistribute it freely, subject to the following restrictions:
+//  Permission is granted to anyone to use this software for any purpose, including commercial applications, and to alter it and redistribute it freely, subject to the following restrictions:
 //
 //  - The origin of this software must not be misrepresented; you must not claim that you wrote the original software. If you use this software in a product, an acknowledgment in the product documentation is required.
 //  - Altered source versions must be plainly marked as such, and must not be misrepresented as being the original software.
@@ -17,6 +17,16 @@ import XCTest
 @testable import CryptoSwift
 
 class XChaCha20Poly1305Tests: XCTestCase {
+
+  func testNonceLengthMetadataMatchesXChaCha20() {
+    XCTAssertTrue(AEADXChaCha20Poly1305.ivRange.contains(24))
+    XCTAssertFalse(AEADXChaCha20Poly1305.ivRange.contains(12))
+
+    let key = Array<UInt8>(repeating: 0, count: AEADXChaCha20Poly1305.kLen)
+
+    XCTAssertNoThrow(try XChaCha20(key: key, iv: Array<UInt8>(repeating: 0, count: 24)))
+    XCTAssertThrowsError(try XChaCha20(key: key, iv: Array<UInt8>(repeating: 0, count: 12)))
+  }
 
   /// See: https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-xchacha#appendix-A.3.1
   func testRoundTrip() {
@@ -73,6 +83,7 @@ class XChaCha20Poly1305Tests: XCTestCase {
   }
 
   static let allTests = [
+    ("XChaCha20-Poly1305 nonce length metadata matches XChaCha20", testNonceLengthMetadataMatchesXChaCha20),
     ("Test Vector for AEAD_XCHACHA20_POLY1305", testRoundTrip)
   ]
 }
